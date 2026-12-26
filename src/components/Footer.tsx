@@ -40,7 +40,7 @@ const Footer = () => {
             <a href="https://www.behance.net/nafargi" target="_blank" rel="noopener noreferrer" className="text-[10px] text-white/40 hover:text-white transition-colors uppercase tracking-[0.2em] font-bold">Behance</a>
           </div>
           <p className="text-[10px] text-white/10 uppercase tracking-[0.4em] font-bold">
-            © 2024 Hamajis Pixel • All Rights Reserved
+            © {new Date().getFullYear()} Hamajis Pixel • All Rights Reserved
           </p>
         </motion.div>
       </div>

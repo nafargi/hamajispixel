@@ -3,8 +3,9 @@ import { Link, useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 
 const navLinks = [
-  { label: "Portfolio", href: "/#work" },
-  { label: "Guarantee", href: "/#refund" },
+  { label: "Home", href: "/" },
+  { label: "Projects", href: "/projects" },
+  { label: "Guarantee", href: "/#guarantee" },
   { label: "Logos", href: "/logos" },
   { label: "Contact", href: "/contact" },
 ];
@@ -112,7 +113,9 @@ const Navigation = () => {
             </a>
 
             <a
-              href="/#book-call"
+              href="https://calendly.com/nafargidamena"
+              target="_blank"
+              rel="noopener noreferrer"
               className="gleaming-button px-5 py-2 text-[10px] tracking-widest uppercase rounded-full hidden md:block whitespace-nowrap"
             >
               Book a Call
@@ -154,7 +157,7 @@ const Navigation = () => {
                 </Link>
               ))}
               <motion.a
-                href="https://www.linkedin.com/in/nafargidamena/"
+                href="https://calendly.com/nafargidamena"
                 target="_blank"
                 rel="noopener noreferrer"
                 initial={{ opacity: 0, y: 20 }}
