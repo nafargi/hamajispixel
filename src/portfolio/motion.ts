@@ -90,6 +90,8 @@ export const useMotion = (root: RefObject<HTMLElement>) => {
       const rise = (group: string, item: string) =>
         on(group, (el) => gsap.from(all(item, el), { opacity: 0, y: 100, ease: "none", stagger: { amount: 0.3 }, scrollTrigger: { trigger: el, start: "top bottom" } }));
       rise(".hp-services", ".hp-service");
+      on(".hp-servicecard, .hp-casecard, .hp-prose, .hp-reach > *, .hp-review figure", (el) => gsap.from(el, { opacity: 0, y: 60, duration: 0.8, scrollTrigger: { trigger: el, start: "top 95%" } }));
+      on(".hp-edgepic > div", (el) => gsap.fromTo(el, { rotationY: -14, rotationX: 6 }, { rotationY: 14, rotationX: -6, ease: "none", scrollTrigger: { trigger: el.closest(".hp-edge"), start: "top bottom", end: "bottom top", scrub: 0.8 } }));
       rise(".hp-skills", ".hp-skill");
 
       /* Projects tilt back while the next one covers them */
@@ -145,9 +147,8 @@ export const useMotion = (root: RefObject<HTMLElement>) => {
   }, [root]);
 };
 
-/* Open and close panels: services and questions */
-type Panel = "service" | "answer";
-export const usePanel = (kind: Panel) => {
+/* Open and close the questions */
+export const usePanel = () => {
   const ref = useRef<HTMLDivElement>(null);
   const tl = useRef<gsap.core.Timeline>();
   const [open, setOpen] = useState(false);
@@ -157,32 +158,14 @@ export const usePanel = (kind: Panel) => {
     const ctx = gsap.context(() => {
       const refresh = () => ScrollTrigger.refresh();
       const t = gsap.timeline({ paused: true, onComplete: refresh, onReverseComplete: refresh });
-      if (kind === "service") {
-        t.fromTo(el, { height: 0 }, { height: "auto", ease: "power1.inOut" }, 0)
-          .fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.3 }, 0.1)
-          .fromTo(chars(el.querySelector("[data-m=body]")!), { color: "#353131" }, { color: "#ffffff", duration: 0.3, stagger: { amount: 0.8 } }, 0.2);
-      } else {
-        t.fromTo(el, { height: 0 }, { height: "auto" }, 0.2)
-          .fromTo(el, { opacity: 0 }, { opacity: 1 }, 0.2)
-          .fromTo(el.querySelector(".hp-bubble"), { opacity: 0, x: 63, y: 50, scale: 0 }, { opacity: 1, x: 0, y: 0, scale: 1 }, 0.2)
-          .fromTo(el.querySelector(".hp-ans"), { opacity: 0, x: 24 }, { opacity: 1, x: 0 }, 0);
-      }
+      t.fromTo(el, { height: 0 }, { height: "auto" }, 0.2)
+        .fromTo(el, { opacity: 0 }, { opacity: 1 }, 0.2)
+        .fromTo(el.querySelector(".hp-bubble"), { opacity: 0, x: 63, y: 50, scale: 0 }, { opacity: 1, x: 0, y: 0, scale: 1 }, 0.2)
+        .fromTo(el.querySelector(".hp-ans"), { opacity: 0, x: 24 }, { opacity: 1, x: 0 }, 0);
       tl.current = t;
     }, ref);
     return () => ctx.revert();
-  }, [kind]);
+  }, []);
   useEffect(() => { if (open) tl.current?.play(); else tl.current?.reverse(); }, [open]);
   return { ref, open, toggle: () => setOpen((o) => !o) };
-};
-
-/* Client slider: the chosen circle grows, the others step back */
-export const useActiveClient = (list: RefObject<HTMLElement>, active: number) => {
-  const first = useRef(true);
-  useLayoutEffect(() => {
-    if (!list.current) return;
-    const duration = first.current || calm() ? 0 : 0.6;
-    first.current = false;
-    Array.from(list.current.querySelectorAll("button")).forEach((b, i) =>
-      gsap.to(b, { scale: i === active ? 1.15 : 0.75, opacity: i === active ? 1 : 0.4, duration, ease: "power3.out" }));
-  }, [list, active]);
 };

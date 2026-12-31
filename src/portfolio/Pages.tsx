@@ -1,6 +1,7 @@
 import { Link, useParams } from "react-router-dom";
-import { caseStudies, profile, projects } from "./data";
-import { Contact, ProjectStack } from "./blocks";
+import { cases } from "./cases";
+import { projects } from "./data";
+import { CaseCard, Contact, ProjectStack } from "./blocks";
 import { Arrow, Button, Divider, Section, Tag, Txt, usePage } from "./ui";
 import Shell from "./Shell";
 
@@ -12,21 +13,12 @@ export const Projects = () => {
         <div className="hp-glow" aria-hidden="true" />
         <Tag text="Projects" load />
         <h1><Txt text="Brands, start to finish" m="hero" /></h1>
-        <p className="hp-lead"><Txt text="New work first, then six full case studies with their complete brand guidelines." m="lead" /></p>
+        <p className="hp-lead"><Txt text="New work first, then the full stories behind earlier brands." m="lead" /></p>
       </section>
       <Section label="New work" title="Latest projects"><ProjectStack /></Section>
-      <Section label="Case studies" title="Full brand guidelines">
-        <ul className="hp-cases">
-          {caseStudies.map((c) => (
-            <li key={c.id}>
-              <Link to={`/brand/${c.id}`}>
-                <img src={c.image} width="1000" height="566" loading="lazy" alt="" />
-                <div><h3>{c.name}</h3><p>{c.tag}</p></div><Arrow />
-              </Link>
-            </li>
-          ))}
-        </ul>
-        <div className="hp-more"><Button to="/logos">Open the logo archive</Button></div>
+      <Section label="Case Studies" title="The Full Stories">
+        <div className="hp-caselist">{cases.slice(0, 3).map((c) => <CaseCard key={c.id} c={c} />)}</div>
+        <div className="hp-more"><Button to="/case-studies">See all case studies</Button></div>
       </Section>
       <Contact />
     </Shell>
@@ -66,11 +58,6 @@ export const ProjectDetail = () => {
       <Contact />
     </Shell>
   );
-};
-
-export const ContactPage = () => {
-  usePage("Contact");
-  return <Shell><div className="hp-contactpage"><h1 className="hp-sr">Contact {profile.name}</h1><Contact /></div></Shell>;
 };
 
 export const Missing = () => {

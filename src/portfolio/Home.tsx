@@ -1,12 +1,18 @@
 import { KeyboardEvent, useRef, useState } from "react";
-import { about, clientLogos, clients, facts, faqs, included, plans, profile, reasons, services, stages, tools } from "./data";
-import { Contact, ProjectStack } from "./blocks";
-import { useActiveClient, usePanel } from "./motion";
+import { Link } from "react-router-dom";
+import { shot } from "./cases";
+import { about, facts, faqs, included, plans, profile, reasons, reviews, services, stages, tools } from "./data";
+import { Contact, LogoRow, ProjectStack } from "./blocks";
+import { usePanel } from "./motion";
 import { Arrow, Button, Counter, Divider, Mark, Section, Tag, Txt, usePage } from "./ui";
+import Reviews, { Face } from "./Reviews";
 import Shell from "./Shell";
 
 // Small stars at the foot of the hero, always in the same places.
 const sky = Array.from({ length: 110 }, (_, i) => ({ x: (i * 137.5) % 985, y: 8 + ((i * 61.8) % 66), r: 0.5 + (i % 4) * 0.25, o: 0.2 + (i % 5) * 0.13 }));
+
+// One photo per client, even when a client left two reviews.
+const people = reviews.filter((r, i) => reviews.findIndex((x) => x.name === r.name) === i);
 
 const Hero = () => (
   <section id="home" className="hp-hero">
@@ -26,7 +32,7 @@ const Hero = () => (
           <Button href="https://www.behance.net/nafargi" light>See my Behance</Button>
         </div>
         <div className="hp-trust">
-          <span aria-hidden="true">{clients.slice(0, 4).map((c) => <img key={c.name} src={c.image} alt="" />)}<b>20+</b></span>
+          <span aria-hidden="true">{people.map((r) => <Face key={r.id} r={r} alt="" />)}<b>20+</b></span>
           <p>Logos and identities for 20+ brands.</p>
         </div>
       </div>
@@ -44,20 +50,40 @@ const Hero = () => (
   </section>
 );
 
-const Service = ({ s, n }: { s: (typeof services)[number]; n: number }) => {
-  const { ref, open, toggle } = usePanel("service");
+// One service is open at a time. Its picture fills the right side.
+const Services = () => {
+  const [open, setOpen] = useState(0);
   return (
-    <div className="hp-service" onClick={toggle}>
-      <h3><button type="button" aria-expanded={open} aria-controls={`service-${n}`} onClick={(e) => { e.stopPropagation(); toggle(); }}><span>({String(n).padStart(2, "0")})</span>{s.title}</button></h3>
-      <div ref={ref} id={`service-${n}`} className={`hp-panel${open ? " is-open" : ""}`} aria-hidden={!open}>
-        <div className="hp-servicein"><img src={s.image} width="800" height="453" loading="lazy" alt="" /><p><Txt text={s.body} m="body" /></p></div>
-      </div>
+    <div className="hp-services">
+      <ul>
+        {services.map((s, i) => (
+          <li key={s.id} className={`hp-service${i === open ? " is-open" : ""}`}>
+            <h3><button type="button" aria-expanded={i === open} aria-controls={`service-${i}`} onClick={() => setOpen(i)}>{s.title}<i><Arrow /></i></button></h3>
+            <div id={`service-${i}`} className="hp-drawer"><div>
+              <ul>{s.points.map((p) => <li key={p}>{p}</li>)}</ul>
+              <Link to={`/services/${s.id}`} className="hp-textlink" aria-label={`Explore ${s.title}`}>Explore more<Arrow /></Link>
+            </div></div>
+          </li>
+        ))}
+      </ul>
+      <div className="hp-servicepic" aria-hidden="true">{services.map((s, i) => <img key={s.id} src={s.image} alt="" loading="lazy" className={i === open ? "is-on" : ""} />)}</div>
     </div>
   );
 };
 
+const CreativeEdge = () => (
+  <div className="hp-edge">
+    <div className="hp-edgepic"><div><img src={shot("open_session-2")} width="1400" height="788" loading="lazy" alt="Open Session symbol in raised color on dark leather" /></div></div>
+    <ul>
+      {services.map((e) => (
+        <li key={e.title}><h3>{e.title}</h3><p>{e.body}</p><ul>{e.points.map((c) => <li key={c} className="hp-chip">{c}</li>)}</ul></li>
+      ))}
+    </ul>
+  </div>
+);
+
 const Question = ({ f, n }: { f: (typeof faqs)[number]; n: number }) => {
-  const { ref, open, toggle } = usePanel("answer");
+  const { ref, open, toggle } = usePanel();
   return (
     <div className="hp-faqitem">
       <h3><button type="button" aria-expanded={open} aria-controls={`answer-${n}`} onClick={toggle}><span aria-hidden="true">Q{n}</span><span className="hp-ask">{f.q}</span></button></h3>
@@ -99,28 +125,6 @@ const Pricing = () => {
   );
 };
 
-const Clients = () => {
-  const [active, setActive] = useState(0);
-  const list = useRef<HTMLUListElement>(null);
-  useActiveClient(list, active);
-  const move = (by: number) => setActive((a) => (a + by + clients.length) % clients.length);
-  return (
-    <>
-      <div className="hp-wave">
-        <svg viewBox="0 0 985 240" fill="none" aria-hidden="true"><path d="M0 44C30 22 58 9 85 9c40 0 63 31 63 76 2 35 0 60 0 80 4 40 37 68 77 68 40-1 83-23 83-68 0-35-16-65-16-103 4-37 30-59 61-59 32 0 62 22 63 57 2 30-1 50 1 75 8 30 38 48 71 48 37 0 64-23 67-73 1-30 1-50 10-65 13-27 37-40 65-40 35 0 76 30 76 75-2 35-11 60-11 95 5 37 33 60 62 60 33 0 60-25 60-65-3-35-18-55-18-90 4-45 36-69 73-69 38 0 69 34 69 74 0 20-3 35 4 50 10 17 25 28 40 35" stroke="#fff" strokeOpacity=".6" strokeWidth="1.500" strokeDasharray="5 5" /></svg>
-        <ul ref={list}>
-          {clients.map((c, i) => <li key={c.name}><button type="button" aria-label={c.name} aria-pressed={i === active} onClick={() => setActive(i)}><img src={c.image} alt="" loading="lazy" /></button></li>)}
-        </ul>
-      </div>
-      <div className="hp-slider">
-        <button type="button" aria-label="Previous client" onClick={() => move(-1)}><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true"><path d="m10 2-5 6 5 6" /></svg></button>
-        <div aria-live="polite"><div key={active} className="hp-slide"><p>{clients[active].text}</p><p>{clients[active].name}</p></div></div>
-        <button type="button" aria-label="Next client" onClick={() => move(1)}><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true"><path d="m6 2 5 6-5 6" /></svg></button>
-      </div>
-    </>
-  );
-};
-
 const Home = () => {
   usePage();
   return (
@@ -129,13 +133,7 @@ const Home = () => {
 
       <section id="brands" className="hp-section hp-brands">
         <h2><Txt text="Brands I've Designed For" m="heading" /></h2>
-        <div className="hp-marquee">
-          {[0, 1].map((copy) => (
-            <ul key={copy} aria-hidden={copy === 1}>
-              {clientLogos.map((l) => <li key={l.id}><img src={l.src} alt={copy === 0 ? l.name : ""} className={l.symbol ? "is-symbol" : ""} /></li>)}
-            </ul>
-          ))}
-        </div>
+        <LogoRow />
       </section>
 
       <Divider />
@@ -147,7 +145,8 @@ const Home = () => {
       </section>
 
       <Section id="services" label="My Services" title="My Creative Services">
-        <div className="hp-services">{services.map((s, i) => <Service key={s.title} s={s} n={i + 1} />)}</div>
+        <Services />
+        <div className="hp-more"><Button to="/services">See all services</Button></div>
       </Section>
 
       <Section id="projects" label="Featured Projects" title="Selected Work">
@@ -165,6 +164,8 @@ const Home = () => {
           ))}
         </div>
       </Section>
+
+      <Section id="creative-edge" label="Creative Edge" title="Creative Talent Showcase"><CreativeEdge /></Section>
 
       <Section id="tools" label="My Skills" title="Tools & Skills">
         <ul className="hp-skills">
@@ -189,7 +190,7 @@ const Home = () => {
       </Section>
 
       <Section id="pricing" label="Pricing" title="My Pricing"><Pricing /></Section>
-      <Section id="clients" label="Clients" title="Clients & Their Brands"><Clients /></Section>
+      <Section id="clients" label="Testimonials" title="In Their Own Words"><Reviews /></Section>
       <Section id="faq" label="FAQ" title="Frequently Asked Questions">
         <div className="hp-faq">{faqs.map((f, i) => <Question key={f.q} f={f} n={i + 1} />)}</div>
       </Section>

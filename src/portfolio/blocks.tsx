@@ -1,6 +1,7 @@
 import { FormEvent, useState } from "react";
 import { Link } from "react-router-dom";
-import { budgets, profile, projects, Project } from "./data";
+import { budgets, clientLogos, profile, projects, Project } from "./data";
+import { Case } from "./cases";
 import { Arrow, Button, Section } from "./ui";
 
 export const ProjectCard = ({ p }: { p: Project }) => (
@@ -20,7 +21,7 @@ export const ProjectCard = ({ p }: { p: Project }) => (
 
 export const ProjectStack = () => <div className="hp-stack">{projects.map((p) => <ProjectCard key={p.id} p={p} />)}</div>;
 
-export const Contact = () => {
+export const ContactForm = ({ phone }: { phone?: boolean }) => {
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -40,10 +41,14 @@ export const Contact = () => {
     }
   };
   return (
-    <Section id="contact" label="Contact Me" title="Let's work together">
       <form className="hp-form" onSubmit={submit}>
         <label className="hp-field">Name<input name="name" autoComplete="name" required /></label>
-        <label className="hp-field">Email<input name="email" type="email" autoComplete="email" required /></label>
+        {phone ? (
+          <div className="hp-pair hp-field">
+            <label>Email<input name="email" type="email" autoComplete="email" required /></label>
+            <label>Phone (optional)<input name="phone" type="tel" autoComplete="tel" /></label>
+          </div>
+        ) : <label className="hp-field">Email<input name="email" type="email" autoComplete="email" required /></label>}
         <label className="hp-field">What do you need?<textarea name="message" rows={4} required /></label>
         <fieldset className="hp-field">
           <legend>Budget</legend>
@@ -57,7 +62,34 @@ export const Contact = () => {
           <Button type="submit" disabled={status === "sending"}>{status === "sending" ? "Sending" : "Send message"}</Button>
         </div>
       </form>
-      <p className="hp-callnote">Prefer to talk? <a href={profile.calendly} target="_blank" rel="noopener noreferrer">Book a free 15-minute call</a></p>
-    </Section>
   );
 };
+
+export const Contact = () => (
+  <Section id="contact" label="Connect Me" title="Let's work together">
+    <ContactForm />
+    <p className="hp-callnote">Prefer to talk? <a href={profile.calendly} target="_blank" rel="noopener noreferrer">Book a free 15-minute call</a></p>
+  </Section>
+);
+
+export const CaseCard = ({ c }: { c: Case }) => (
+  <Link to={`/case-studies/${c.id}`} className="hp-casecard">
+    <span className="hp-caseimg"><img src={c.images[0].src} width="1400" height="788" loading="lazy" alt={c.images[0].alt} /></span>
+    <span className="hp-casetext">
+      <span className="hp-chip">{c.tag}</span>
+      <h3>{c.title}</h3>
+      <p>{c.summary}</p>
+      <span className="hp-textlink">View case study<Arrow /></span>
+    </span>
+  </Link>
+);
+
+export const LogoRow = () => (
+  <div className="hp-marquee">
+    {[0, 1].map((copy) => (
+      <ul key={copy} aria-hidden={copy === 1}>
+        {clientLogos.map((l) => <li key={l.id}><img src={l.src} alt={copy === 0 ? l.name : ""} className={l.symbol ? "is-symbol" : ""} /></li>)}
+      </ul>
+    ))}
+  </div>
+);

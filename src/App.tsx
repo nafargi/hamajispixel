@@ -1,24 +1,24 @@
 import { lazy, Suspense } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Route, Routes, useParams } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes, useParams } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import Home from "./portfolio/Home";
-import { ContactPage, Missing, ProjectDetail, Projects } from "./portfolio/Pages";
-import { projects } from "./portfolio/data";
+import { Missing, ProjectDetail, Projects } from "./portfolio/Pages";
+import { CaseDetail, CaseStudies, ConnectPage, ServiceDetail, ServicesPage } from "./portfolio/WorkPages";
+import Logos from "./portfolio/Logos";
+import { cases } from "./portfolio/cases";
 import ScrollToTop from "./components/ScrollToTop";
 
-// The case studies carry very large images, so they load only when opened.
-const CaseStudy = lazy(() => import("./pages/CaseStudy.tsx"));
+// These older pages carry very large images, so they load only when opened.
 const BrandPresentation = lazy(() => import("./pages/BrandPresentation.tsx"));
 const Collection = lazy(() => import("./pages/Collection.tsx"));
-const LogoArchive = lazy(() => import("./pages/LogoArchive.tsx"));
 
-const oldCaseStudies = ["axerio", "questify_ai", "onyxium", "open_session", "sunzenith", "daphne_Hecko"];
+// Old case study links keep working and open the new page.
 const Work = () => {
   const { id = "" } = useParams();
-  return !projects.some((p) => p.id === id) && oldCaseStudies.includes(id) ? <CaseStudy /> : <ProjectDetail />;
+  return cases.some((c) => c.id === id) ? <Navigate to={`/case-studies/${id}`} replace /> : <ProjectDetail />;
 };
 
 const queryClient = new QueryClient();
@@ -36,10 +36,14 @@ const App = () => {
             <Route path="/" element={<Home />} />
             <Route path="/projects" element={<Projects />} />
             <Route path="/work/:id" element={<Work />} />
+            <Route path="/services" element={<ServicesPage />} />
+            <Route path="/services/:id" element={<ServiceDetail />} />
+            <Route path="/case-studies" element={<CaseStudies />} />
+            <Route path="/case-studies/:id" element={<CaseDetail />} />
             <Route path="/brand/:id" element={<BrandPresentation />} />
             <Route path="/collection/:id" element={<Collection />} />
-            <Route path="/logos" element={<LogoArchive />} />
-            <Route path="/contact" element={<ContactPage />} />
+            <Route path="/logos" element={<Logos />} />
+            <Route path="/contact" element={<ConnectPage />} />
             <Route path="*" element={<Missing />} />
           </Routes>
           </Suspense>

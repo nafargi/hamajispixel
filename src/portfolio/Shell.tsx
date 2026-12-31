@@ -13,6 +13,14 @@ const Socials = () => (
   </ul>
 );
 
+const upwork = socials.find((x) => x.label === "Upwork")!.href;
+const TopRated = () => (
+  <a className="hp-rated" href={upwork} target="_blank" rel="noopener noreferrer">
+    <span>Top Rated on:</span>
+    <b><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.561 13.158c-1.102 0-2.135-.467-3.074-1.227l.228-1.076.008-.042c.207-1.143.849-3.06 2.839-3.06 1.492 0 2.703 1.212 2.703 2.703-.001 1.489-1.212 2.702-2.704 2.702zm0-8.14c-2.539 0-4.51 1.649-5.31 4.366-1.22-1.834-2.148-4.036-2.687-5.892H7.828v7.112c-.002 1.406-1.141 2.546-2.547 2.548-1.405-.002-2.543-1.143-2.545-2.548V3.492H0v7.112c0 2.914 2.37 5.303 5.281 5.303 2.913 0 5.283-2.389 5.283-5.303v-1.19c.529 1.107 1.182 2.229 1.974 3.221l-1.673 7.873h2.797l1.213-5.71c1.063.679 2.285 1.109 3.686 1.109 3 0 5.439-2.452 5.439-5.45 0-3-2.439-5.439-5.439-5.439z" /></svg>Upwork</b>
+  </a>
+);
+
 const Shell = ({ children }: { children: ReactNode }) => {
   const { pathname, hash } = useLocation();
   const root = useRef<HTMLDivElement>(null);
@@ -31,7 +39,7 @@ const Shell = ({ children }: { children: ReactNode }) => {
   // Highlight the menu item for the section being read.
   useEffect(() => {
     if (pathname !== "/") return;
-    const map: Record<string, string> = { home: "home", brands: "home", about: "about", services: "services", projects: "projects", guarantee: "projects", tools: "projects", process: "projects", pricing: "projects", clients: "clients", faq: "faq", contact: "contact" };
+    const map: Record<string, string> = { home: "home", brands: "home", about: "about", services: "services", projects: "projects", guarantee: "projects", "creative-edge": "creative-edge", tools: "creative-edge", process: "creative-edge", pricing: "creative-edge", clients: "clients", faq: "clients", contact: "contact" };
     const update = () => {
       let current = "home";
       for (const id of Object.keys(map)) {
@@ -46,15 +54,15 @@ const Shell = ({ children }: { children: ReactNode }) => {
     return () => window.removeEventListener("scroll", update);
   }, [pathname]);
 
-  const isActive = (to: string) =>
-    pathname === "/" ? to === `/#${section}` || (to === "/projects" && section === "projects")
-      : to === pathname || (to === "/projects" && pathname.startsWith("/work/")) || (to === "/#contact" && pathname === "/contact");
+  const isActive = (n: (typeof nav)[number]) =>
+    pathname === "/" ? n.section === section
+      : pathname === n.to || pathname.startsWith(`${n.to}/`) || (n.to === "/projects" && pathname.startsWith("/work/"));
 
   const links = nav.map((n) => (
     <li key={n.label}>
-      <Link to={n.to} className={isActive(n.to) ? "is-active" : ""} aria-current={isActive(n.to) ? "true" : undefined}
+      <Link to={n.to} className={isActive(n) ? "is-active" : ""} aria-current={isActive(n) ? "true" : undefined}
         onClick={() => { setOpen(false); if (n.to === `${pathname}${hash}`) document.getElementById(hash.slice(1))?.scrollIntoView(); }}>
-        {n.label}
+        <n.icon aria-hidden="true" />{n.label}
       </Link>
     </li>
   ));
@@ -67,6 +75,7 @@ const Shell = ({ children }: { children: ReactNode }) => {
         <button type="button" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} aria-controls="hp-menu" onClick={() => setOpen(!open)}><i /><i /><i /></button>
         <nav id="hp-menu" aria-label="Main" className={open ? "is-open" : ""}>
           <ul>{links}</ul>
+          <TopRated />
           <Button href={profile.calendly}>Book a call</Button>
         </nav>
       </header>
@@ -82,6 +91,7 @@ const Shell = ({ children }: { children: ReactNode }) => {
               <Socials />
             </div>
             <nav aria-label="Main"><ul>{links}</ul></nav>
+            <TopRated />
           </aside>
         </div>
         <div className="hp-body">
